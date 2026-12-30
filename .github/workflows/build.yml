@@ -5,7 +5,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker run --rm --privileged -v "$PWD:/src" debian:trixie bash -c "cp -r /src /opt/kit && bash /opt/kit/build.sh && cp /opt/kit/azure-os.iso /src/"
+      - run: |
+          for z in *.zip; do if [ -f "$z" ]; then unzip -o "$z"; fi; done
+          SCRIPT=$(find "$PWD" -name build.sh | head -n 1)
+          if [ -z "$SCRIPT" ]; then echo "build.sh not found"; exit 1; fi
+          DIR=$(dirname "$SCRIPT")
+          docker run --rm --privileged -v "$DIR:/src" debian:trixie bash -c "cp -r /src /opt/kit && bash /opt/kit/build.sh && cp /opt/kit/azure-os.iso /src/"
+          mv "$DIR/azure-os.iso" "$GITHUB_WORKSPACE/azure-os.iso"
       - uses: actions/upload-artifact@v4
         with:
           name: azure-os
