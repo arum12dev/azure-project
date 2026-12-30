@@ -1,0 +1,12 @@
+name: Build ISO
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker run --rm --privileged -v "$PWD:/src" debian:trixie bash -c "cp -r /src /opt/kit && bash /opt/kit/build.sh && cp /opt/kit/azure-os.iso /src/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: azure-os
+          path: azure-os.iso
